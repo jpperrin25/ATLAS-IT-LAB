@@ -1,0 +1,8 @@
+[Unit]
+Description=ATLAS encrypted backup to explicitly mounted external filesystem
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/atlas-backup
+UMask=0077
+Nice=10

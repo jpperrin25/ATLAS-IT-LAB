@@ -1,5 +1,5 @@
 ---
-# Intentions d’architecture, non appliquées par les rôles encore vides.
+# Architecture historique conservée ; les inventaires V2.0 portent les cibles effectives.
 atlas_os_family: Debian
 atlas_installation: minimal_no_gui
 atlas_lab_cidr: 192.168.56.0/24

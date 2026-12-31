@@ -1,10 +1,6 @@
 ---
-atlas_profile: full
-atlas_client_mode: debian_vm
-atlas_min_host_available_mib: 4096
-atlas_srv_memory_mib: 1024
-atlas_srv_vcpus: 1
-atlas_srv_disk_gib: 16
-atlas_cli_memory_mib: 512
-atlas_cli_vcpus: 1
-atlas_cli_disk_gib: 8
+ansible_user: atlasadmin
+ansible_connection: ssh
+ansible_ssh_private_key_file: ~/.ssh/atlas_it_lab
+atlas_lab_subnet: 192.168.56.0/24
+# Supply atlas_admin_public_key_file and backup settings locally; never commit secrets.

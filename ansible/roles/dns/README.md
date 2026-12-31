@@ -1,14 +1,5 @@
-# Rôle dns — contrat préparatoire
+# dns
 
-DNS local avec dnsmasq pour atlas.test.
+Binds dnsmasq to 192.168.56.10 and serves atlas.test records without upstream forwarding.
 
-Variables par défaut : `dns_package, dns_listen_address, dns_domain, dns_allowed_cidr, dns_records` (voir `defaults/main.yml`).
-Les variables communes sont chargées par `playbooks/lab.yml` ; les budgets
-sont propres aux inventaires `light` et `full`.
-
-Précautions : Contrôler le port 53, les interfaces et le résolveur système avant implémentation.
-
-Recette future et retour arrière : Tester UDP et TCP avec un résolveur explicite, puis confirmer le refus hors laboratoire ; revenir au DNS NAT si nécessaire.
-
-Les tâches et handlers restent vides. Aucun paquet installé, aucun service
-configuré : ces variables expriment des intentions, sans effet opérationnel.
+See ../../README.md for deployment guards, local configuration, operational checks and check-mode limitations. Use the role through canonical site.yml so its mandatory guards execute.

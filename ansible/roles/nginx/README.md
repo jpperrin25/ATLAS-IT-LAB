@@ -1,14 +1,5 @@
-# Rôle nginx — contrat préparatoire
+# nginx
 
-HTTP intranet léger, lié à la seule adresse host-only.
+Serves the original services/intranet/index.html asset on the server host-only address. Handlers validate nginx before reload.
 
-Variables par défaut : `nginx_listen_address, nginx_listen_port, nginx_server_name, nginx_document_root, nginx_worker_processes` (voir `defaults/main.yml`).
-Les variables communes sont chargées par `playbooks/lab.yml` ; les budgets
-sont propres aux inventaires `light` et `full`.
-
-Précautions : Prévoir une page statique sans données privées ; aucune écoute sur NAT.
-
-Recette future et retour arrière : Vérifier la configuration Nginx puis HTTP depuis le client ; conserver la configuration précédente.
-
-Les tâches et handlers restent vides. Aucun paquet installé, aucun service
-configuré : ces variables expriment des intentions, sans effet opérationnel.
+See ../../README.md for deployment guards, local configuration, operational checks and check-mode limitations. Use the role through canonical site.yml so its mandatory guards execute.

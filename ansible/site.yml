@@ -1,0 +1,93 @@
+---
+- name: Guard and configure dedicated ATLAS Debian guests
+  hosts: lab
+  serial: 1
+  gather_facts: false
+  become: true
+  pre_tasks:
+    - name: Require explicit dedicated guest selection
+      ansible.builtin.assert:
+        that:
+          - atlas_deploy_confirm | default('') == 'ATLAS-IT-LAB'
+          - >-
+            inventory_hostname in (['atlas-gw', 'atlas-srv', 'atlas-cli']
+            if atlas_segmented | default(false) else ['atlas-srv', 'atlas-cli'])
+          - >-
+            ansible_host == {'atlas-gw':'192.168.56.30',
+            'atlas-srv':'192.168.56.10','atlas-cli':'192.168.56.20'}[inventory_hostname]
+          - ansible_connection | default('ssh') == 'ssh'
+          - ansible_user == 'atlasadmin'
+          - atlas_admin_public_key_file | default('') | length > 0
+        fail_msg: >-
+          Explicit deployment confirmation, dedicated remote inventory and
+          local public key are required.
+      tags: [always]
+    - name: Read dedicated guest ownership marker
+      ansible.builtin.stat:
+        path: /etc/atlas-it-lab/managed
+        follow: false
+      register: atlas_marker
+      tags: [always]
+    - name: Require root-owned regular bootstrap marker
+      ansible.builtin.assert:
+        that:
+          - atlas_marker.stat.isreg | default(false)
+          - atlas_marker.stat.uid | default(-1) == 0
+          - atlas_marker.stat.mode in ['0600', '0640', '0644']
+      tags: [always]
+    - name: Read bootstrap identity
+      ansible.builtin.slurp:
+        src: /etc/atlas-it-lab/managed
+      register: atlas_identity
+      tags: [always]
+    - name: Gather remote operating system facts
+      ansible.builtin.setup:
+        gather_subset: [min]
+      tags: [always]
+    - name: Verify Debian guest identity
+      ansible.builtin.assert:
+        that:
+          - atlas_identity.content | b64decode | trim == inventory_hostname
+          - ansible_distribution == 'Debian'
+          - ansible_hostname == inventory_hostname
+      tags: [always]
+    - name: Prove existing controller key login before SSH hardening
+      ansible.builtin.command:
+        argv:
+          - ssh
+          - -o
+          - BatchMode=yes
+          - -o
+          - StrictHostKeyChecking=yes
+          - -o
+          - IdentitiesOnly=yes
+          - -o
+          - UserKnownHostsFile=~/.ssh/atlas_it_lab_known_hosts
+          - -o
+          - GlobalKnownHostsFile=/dev/null
+          - -o
+          - ConnectTimeout=10
+          - -i
+          - '{{ ansible_ssh_private_key_file | expanduser }}'
+          - 'atlasadmin@{{ ansible_host }}'
+          - sudo -n true
+      delegate_to: localhost
+      become: false
+      changed_when: false
+      check_mode: false
+      tags: [always]
+    - name: Verify the manually bootstrapped segmented interfaces and route
+      ansible.builtin.include_tasks: tasks/segmented-network.yml
+      when: atlas_segmented | default(false)
+      tags: [always]
+  roles:
+    - {role: common, tags: [common]}
+    - {role: users, tags: [users]}
+    - {role: ssh, tags: [ssh]}
+    - {role: nginx, tags: [nginx], when: "'atlas_servers' in group_names"}
+    - {role: dns, tags: [dns], when: "'atlas_servers' in group_names"}
+    - {role: firewall, tags: [firewall]}
+    - {role: gateway, tags: [gateway], when: "'atlas_gateways' in group_names"}
+    - {role: monitoring, tags: [monitoring], when: "'atlas_servers' in group_names"}
+    - {role: backup, tags: [backup], when: "'atlas_servers' in group_names"}
+    - {role: client, tags: [client], when: "'atlas_clients' in group_names"}

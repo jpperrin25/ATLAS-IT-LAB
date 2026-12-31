@@ -1,14 +1,5 @@
-# Rôle monitoring — contrat préparatoire
+# monitoring
 
-Contrôles légers : HTTP, état des services, disque, RAM et journaux.
+Runs independent timestamped HTTP/DNS checks through a lightweight systemd timer; journal records failures.
 
-Variables par défaut : `monitoring_backend, monitoring_interval_seconds, monitoring_http_url, monitoring_disk_warning_percent, monitoring_memory_warning_percent` (voir `defaults/main.yml`).
-Les variables communes sont chargées par `playbooks/lab.yml` ; les budgets
-sont propres aux inventaires `light` et `full`.
-
-Précautions : Aucun agent exposé ni pile de métriques lourde pour le MVP.
-
-Recette future et retour arrière : Déclencher ultérieurement une panne contrôlée et vérifier l’alerte locale ; retirer les unités ajoutées pour revenir en arrière.
-
-Les tâches et handlers restent vides. Aucun paquet installé, aucun service
-configuré : ces variables expriment des intentions, sans effet opérationnel.
+See ../../README.md for deployment guards, local configuration, operational checks and check-mode limitations. Use the role through canonical site.yml so its mandatory guards execute.

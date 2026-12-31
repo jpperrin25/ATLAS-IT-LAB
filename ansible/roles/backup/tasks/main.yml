@@ -1,2 +1,53 @@
 ---
-[]
+- name: Require explicit external mounted backup destination
+  ansible.builtin.assert:
+    that:
+      - backup_mount | length > 1
+      - backup_mount is match('^/mnt/[A-Za-z0-9_/-]+$')
+      - backup_repository.startswith(backup_mount + '/')
+      - backup_repository is match('^/mnt/[A-Za-z0-9_/-]+$')
+      - "'..' not in backup_repository.split('/')"
+      - backup_password_file is match('^/etc/atlas-it-lab/[A-Za-z0-9_-]+$')
+    fail_msg: >-
+      Configure a dedicated externally mounted backup destination and provision
+      the guest-local password file before deployment.
+- name: Inspect existing secret without reading it
+  ansible.builtin.stat:
+    path: '{{ backup_password_file }}'
+    follow: false
+  register: atlas_restic_secret
+- name: Require root-only provisioned password
+  ansible.builtin.assert:
+    that:
+      - atlas_restic_secret.stat.isreg | default(false)
+      - atlas_restic_secret.stat.uid | default(-1) == 0
+      - atlas_restic_secret.stat.gid | default(-1) == 0
+      - atlas_restic_secret.stat.mode | default('') == '0600'
+      - atlas_restic_secret.stat.size | default(0) > 0
+- name: Verify configured mount exists
+  ansible.builtin.command:
+    argv: [mountpoint, -q, '{{ backup_mount }}']
+  changed_when: false
+  check_mode: false
+- name: Install restic
+  ansible.builtin.apt:
+    name: restic
+    state: present
+- name: Install guarded backup executable
+  ansible.builtin.template:
+    src: backup.sh.j2
+    dest: /usr/local/sbin/atlas-backup
+    mode: '0700'
+- name: Install backup units
+  ansible.builtin.template:
+    src: '{{ item }}.j2'
+    dest: '/etc/systemd/system/atlas-backup.{{ item }}'
+    mode: '0644'
+  loop: [service, timer]
+  notify: Reload backup timer
+- name: Enable backup timer
+  ansible.builtin.systemd_service:
+    name: atlas-backup.timer
+    daemon_reload: true
+    enabled: true
+    state: started

@@ -45,15 +45,15 @@ if available yamllint; then
 fi
 while IFS= read -r -d '' script; do
   bash -n "$script"
-done < <(find scripts -type f -name '*.sh' -print0)
+done < <(find scripts tests/integration -type f -name '*.sh' -print0)
 if available shellcheck; then
   while IFS= read -r -d '' script; do
     shellcheck "$script"
-  done < <(find scripts -type f -name '*.sh' -print0)
+  done < <(find scripts tests/integration -type f -name '*.sh' -print0)
 fi
 if available ansible-playbook; then
   (cd ansible && ansible-playbook -i inventory/example.yml playbooks/site.yml --syntax-check)
-  for profile in light full; do
+  for profile in light full segmented; do
     (cd ansible && ansible-playbook -i "inventories/$profile/hosts.yml" \
       playbooks/lab.yml --syntax-check)
   done
@@ -62,7 +62,26 @@ if available ansible-lint; then
   (cd ansible && ansible-lint --offline playbooks/site.yml playbooks/lab.yml)
 fi
 if ! "$skip_secrets"; then
-  if available gitleaks; then gitleaks dir . --redact --no-banner; fi
+  if available gitleaks; then
+    candidates=$(mktemp -d)
+    trap 'rm -rf -- "$candidates"' EXIT
+    python3 - "$candidates" <<'PYSCAN'
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+dest = Path(sys.argv[1])
+paths = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"]).split(b"\0")
+for name in set(paths) - {b""}:
+    src = Path(name.decode())
+    if src.is_symlink() or not src.is_file():
+        raise SystemExit(f"Unexpected candidate type: {src}")
+    target = dest / src
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, target)
+PYSCAN
+    gitleaks dir "$candidates" --redact --no-banner
+  fi
 fi
 if git rev-parse --git-dir >/dev/null 2>&1; then
   git diff --check

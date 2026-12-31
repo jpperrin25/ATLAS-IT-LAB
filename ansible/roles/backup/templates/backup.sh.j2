@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+mountpoint -q '{{ backup_mount }}' || { echo 'Backup destination is not mounted' >&2; exit 1; }
+# Reject a bind mount of the source/root filesystem as a false external destination.
+[ "$(stat -c %d '{{ backup_mount }}')" != "$(stat -c %d /var/www/atlas-intranet)" ] || { echo 'Backup must use a separate filesystem' >&2; exit 1; }
+[ "$(stat -c %u:%a '{{ backup_password_file }}')" = 0:600 ] || exit 1
+export RESTIC_REPOSITORY='{{ backup_repository }}'
+export RESTIC_PASSWORD_FILE='{{ backup_password_file }}'
+# No init, forget, prune, unlock or restore is performed automatically.
+exec /usr/bin/restic backup /var/www/atlas-intranet /etc/nginx /etc/dnsmasq.d /etc/atlas-it-lab --exclude '{{ backup_password_file }}' --tag atlas-it-lab

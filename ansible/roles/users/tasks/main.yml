@@ -1,2 +1,41 @@
 ---
-[]
+- name: Read supplied controller public key
+  ansible.builtin.set_fact:
+    atlas_admin_public_key: >-
+      {{ lookup('ansible.builtin.file', atlas_admin_public_key_file) | trim }}
+- name: Require a public SSH key
+  ansible.builtin.assert:
+    that:
+      - >-
+        atlas_admin_public_key is match(
+        '^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp[0-9]+) [A-Za-z0-9+/=]+( .*)?$')
+- name: Maintain dedicated lab administrator
+  ansible.builtin.user:
+    name: atlasadmin
+    shell: /bin/bash
+    groups: sudo
+    append: true
+    create_home: true
+- name: Maintain administrator SSH directory
+  ansible.builtin.file:
+    path: /home/atlasadmin/.ssh
+    state: directory
+    owner: atlasadmin
+    group: atlasadmin
+    mode: '0700'
+- name: Install supplied public key without discarding existing keys
+  ansible.builtin.lineinfile:
+    path: /home/atlasadmin/.ssh/authorized_keys
+    line: '{{ atlas_admin_public_key }}'
+    create: true
+    owner: atlasadmin
+    group: atlasadmin
+    mode: '0600'
+- name: Grant dedicated lab administrator required full sudo
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/atlasadmin
+    content: "atlasadmin ALL=(ALL:ALL) NOPASSWD: ALL\n"
+    owner: root
+    group: root
+    mode: '0440'
+    validate: /usr/sbin/visudo -cf %s

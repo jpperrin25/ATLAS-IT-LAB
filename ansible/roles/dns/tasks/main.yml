@@ -1,2 +1,17 @@
 ---
-[]
+- name: Install dnsmasq
+  ansible.builtin.apt:
+    name: dnsmasq
+    state: present
+- name: Configure isolated lab DNS
+  ansible.builtin.template:
+    src: atlas.conf.j2
+    dest: /etc/dnsmasq.d/atlas.conf
+    mode: '0644'
+    validate: /usr/sbin/dnsmasq --test --conf-file=%s
+  notify: Restart dnsmasq
+- name: Enable DNS
+  ansible.builtin.systemd_service:
+    name: dnsmasq
+    enabled: true
+    state: started

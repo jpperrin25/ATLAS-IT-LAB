@@ -1,0 +1,6 @@
+---
+ansible_host: 192.168.56.10
+atlas_addresses:
+  management: 192.168.56.10
+  servers: 192.168.77.10
+atlas_expected_gateway: 192.168.77.254

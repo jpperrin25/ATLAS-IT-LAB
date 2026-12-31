@@ -1,24 +1,10 @@
-# Inventaires Mission 02
+# V2.0 inventories
 
-- `light/hosts.yml` : ATLAS-SRV uniquement. Ubuntu existant est le client manuel,
-  jamais une cible Ansible ; aucune adresse nouvelle ne lui est attribuée ici.
-- `full/hosts.yml` : ATLAS-SRV et ATLAS-CLI ; le playbook préparatoire cible
-  seulement le serveur. Le client est réservé aux futures recettes.
-- Les variables de profil sont dans `group_vars/all.yml` ; les paramètres
-  réseau communs dans `ansible/vars/lab.yml` et les contrats dans chaque rôle.
+Light explicitly targets atlas-srv (.10); the Ubuntu controller (.1) is a manual client and is never targeted. Full adds atlas-cli (.20). Dedicated Debian guests use the 192.168.56.0/24 host-only network. host_vars contain public lab IPs; group_vars define SSH transport and the local identity-file path. Public key path, backup settings and confirmation must be supplied locally. No credentials or private keys belong in inventory.
 
-Aucun utilisateur personnel, mot de passe ou clé dans les inventaires.
-Le compte SSH sera choisi localement et fourni hors dépôt lors d’une mission
-ultérieure. Ne pas utiliser la valeur du compte de l’inventaire historique.
-`ansible/inventory/example.yml` et `ansible.cfg` restent inchangés : ancienne
-base fictive, conservée pour la compatibilité Mission 01.
+The default inventory/example.yml stays fictitious for safety. Canonical entry point is site.yml; playbooks/site.yml and playbooks/lab.yml remain compatibility imports. Read ../README.md before a confirmed deployment. Syntax-only examples from ansible/:
 
-Syntaxe uniquement, depuis `ansible/` :
-
-```bash
-ansible-playbook -i inventories/light/hosts.yml playbooks/lab.yml --syntax-check
-ansible-playbook -i inventories/full/hosts.yml playbooks/lab.yml --syntax-check
 ```
-
-Ces commandes ne configurent aucun hôte. Aucun `ping` ni exécution de playbook
-n’est demandé pendant cette mission.
+ansible-playbook -i inventories/light/hosts.yml site.yml --syntax-check
+ansible-playbook -i inventories/full/hosts.yml site.yml --syntax-check
+```
