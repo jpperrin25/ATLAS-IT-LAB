@@ -69,6 +69,16 @@ class LabContract(unittest.TestCase):
         self.assertNotIn("flush ruleset", text)
         self.assertIn("hook forward", text)
 
+    def test_nginx_transition_restarts_wildcard_listener(self):
+        handlers = load("ansible/roles/nginx/handlers/main.yml")
+        self.assertEqual(handlers[0]["ansible.builtin.command"], "/usr/sbin/nginx -t")
+        self.assertEqual(handlers[1]["ansible.builtin.systemd_service"]["state"], "restarted")
+
+    def test_probes_check_atlas_page_identity(self):
+        for role in ("monitoring", "client"):
+            probe = (ROOT / f"ansible/roles/{role}/templates/probe.sh.j2").read_text()
+            self.assertIn("grep -F 'ATLAS IT LAB", probe)
+
     def test_controller_known_hosts_is_dedicated(self):
         self.assertIn("UserKnownHostsFile=~/.ssh/atlas_it_lab_known_hosts", (ROOT / "ansible/ansible.cfg").read_text())
         self.assertIn("UserKnownHostsFile=", str(load("ansible/site.yml")))
