@@ -8,7 +8,7 @@ import re
 import subprocess
 
 VALIDATED = {"ATLAS-GW": "192.168.56.30", "ATLAS-SRV": "192.168.56.10", "ATLAS-CLI": "192.168.56.20"}
-FRESH = {"ATLAS-GW-FRESH": "192.168.56.30", "ATLAS-SRV-FRESH": "192.168.56.10"}
+FRESH = {"ATLAS-GW-FRESH": "192.168.56.30", "ATLAS-SRV-FRESH": "192.168.56.10", "ATLAS-CLI-FRESH": "192.168.56.20"}
 ALL = VALIDATED | FRESH
 
 
@@ -84,7 +84,7 @@ def last_validation() -> dict:
             "gateway_server_client": "Ansible deployed with zero changes on repeat",
             "network": "management SSH, routed client DNS/HTTP and blocked direct data-LAN SSH verified",
             "backup": "local and Azure off-site encrypted Restic copies restored; matching SHA256; local configuration permissions verified",
-            "fresh_reconstruction": "gateway and server rebuilt from bootstrap, both repeat changed=0, reset to bootstrap snapshots",
+            "fresh_reconstruction": "gateway, server and client rebuilt together from bootstrap, all repeat changed=0, network recipe passed, reset to bootstrap snapshots",
             "incidents": ["web service outage", "DNS service outage", "synthetic file loss"],
             "limitations": ["not production", "no WAN-origin external probe", "no third-party full reconstruction", "no continuous Azure replication"],
             "evidence": "docs/evidence/2026-12-31-recette-v3.md"}

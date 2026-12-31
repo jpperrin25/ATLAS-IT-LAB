@@ -1,4 +1,6 @@
-# Mission 02 V2.0 remote Debian stack
+# Ansible — ATLAS remote Debian stack
+
+**Current V3:** use `make deploy PROFILE=segmented CONFIRM=ATLAS-IT-LAB` from the project root and the [autonomous quickstart](../QUICKSTART.md). The segmented layout adds `atlas-gw` and two distinct data LANs. All three guests have been deployed locally; historical V2 notes below describe their original design, not the current validation state. Use your own `SSH_KEY`, `KEY` (public key) and `KNOWN_HOSTS` settings.
 
 The Ubuntu controller (.1) is separate. Light: atlas-srv (.10, 1024 MiB), with Ubuntu as manual test client. Full adds atlas-cli (.20, 768 MiB). Host-only subnet: 192.168.56.0/24. Guests never install Ansible.
 
@@ -16,4 +18,4 @@ Backup requires explicit atlas_backup_mount (e.g. /mnt/atlas-backup), atlas_back
 
 Operator-only initialization after checking the mount: `sudo env RESTIC_REPOSITORY=/mnt/atlas-backup/restic RESTIC_PASSWORD_FILE=/etc/atlas-it-lab/restic-password restic init`. Automation never initializes, forgets, purges or restores. Inspect snapshots and run restic check with the same environment. Restore manually into a new empty directory on another filesystem and inspect before copying over live files. The password file is excluded; retain a protected recovery copy separately.
 
-Check mode is advisory: read-only key/fact/mount probes run, missing packages/services on a fresh VM can prevent preview, nft validation needs installed tooling/kernel access, and activation/rollback/reconnect are skipped. Syntax parsing is not operational validation. Confirm deployment only after disposable guest service checks, independent HTTP/DNS probes, firewall reconnect and rollback, backup and separate-directory restore tests. No deployment was run during preparation.
+Check mode is advisory: read-only key/fact/mount probes run, missing packages/services on a fresh VM can prevent preview, nft validation needs installed tooling/kernel access, and activation/rollback/reconnect are skipped. Syntax parsing is not operational validation. Confirm deployment only after disposable guest service checks, independent HTTP/DNS probes, firewall reconnect and rollback, backup and separate-directory restore tests. No deployment was run during the initial V2 preparation; see current [V3 evidence](../docs/evidence/2026-12-31-recette-v3.md).

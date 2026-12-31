@@ -12,7 +12,9 @@ ne doit être suivie.
 | feature/mission-02-architecture | Point de contrôle historique du premier audit |
 | feature/mission-02-v2-iac | Provisioning, bootstrap, Ansible, gateway V3, tests et docs |
 | feature/mission-03-recipe | À créer quand les clones seront opérationnels |
-| release/v1.0.0 | À créer uniquement après recette complète de develop |
+| release/v1.0.0 | Première release historique validée |
+| feature/client-fresh-v1.0.1 | Troisième clone FRESH, démarrage ZIP et configuration portable |
+| release/v1.0.1 | Correctif de distribution et recette élargie, intégration après CI |
 | fix/* / hotfix/* | Correction ciblée ; hotfix depuis main |
 
 Ne pas créer de branche vide de principe. Commit conventionnel et test strict à
@@ -34,3 +36,5 @@ après intégration, documenter diagnostic/réparation réelle et anonymiser les
 preuves. Une release v1.0.0 et son ZIP source seront publiés seulement lorsque
 la recette réelle aura été validée. Le code peut être partagé en version de
 travail clairement identifiée ; aucune prétention de production éprouvée.
+
+Le dépôt a publié v1.0.0. Pour les évolutions suivantes, ouvrir une PR de la branche feature vers develop, puis release vers main et reporter la release dans develop. Conserver les références historiques et ne jamais remplacer le tag d’une version déjà publiée.

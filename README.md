@@ -8,16 +8,18 @@ supervision, sauvegarde et récupération. MVP visé : dimanche 3 janvier 2027.
 
 ## État actuel
 
-**Version 1.0.0 — MVP hybride V3 vérifié le 31/12/2026** sur trois clones Debian 13 : gateway
+**Version 1.0.1 — MVP hybride V3 et reconstruction FRESH intégrale vérifiés le 31/12/2026** sur six VM Debian 13 (trois opérationnelles, trois FRESH) : gateway
 segmentée, SSH par clé, Nginx, DNS, supervision, Restic sur disque virtuel
 séparé et trois incidents simulés/résolus. Les trois rôles ont été déployés et
-rejoués sans changement. Les deux clones FRESH ont été déployés depuis leur bootstrap minimal, rejoués sans changement puis remis à leur snapshot de départ. Le provisionnement matériel reste manuel. La copie chiffrée hors site Azure a été restaurée et vérifiée ; le MCP privé en lecture seule a répondu via ChatGPT (3/3 outils).
+rejoués sans changement. Les trois clones FRESH, gateway, serveur et client, ont été déployés ensemble depuis leur bootstrap minimal, rejoués sans changement puis remis à leurs snapshots de départ. Le flux client→gateway→serveur est vérifié sur ces trois clones ; les topologies normale et FRESH ne tournent jamais simultanément. Le provisionnement matériel reste manuel. La copie chiffrée hors site Azure a été restaurée et vérifiée ; le MCP privé en lecture seule a répondu via ChatGPT (3/3 outils).
 La reconstruction complète chez un tiers reste une validation distincte.
 
 Voir la [recette opérationnelle datée](docs/evidence/2026-12-31-recette-v3.md)
 et le [parcours de démonstration](docs/runbooks/demonstration-v3.md).
 
 ## Démarrer
+
+**Vous recevez le ZIP ?** Suivez le [guide autonome QUICKSTART](QUICKSTART.md). Il utilise vos propres clés et une configuration locale ; Azure et MCP sont facultatifs.
 
 Prérequis de contrôle : Linux, Bash, Make, Git, VirtualBox, Python 3 + PyYAML.
 Pour Ansible distant, installer les outils isolés sur l'hôte (pas dans Debian) :
@@ -70,6 +72,4 @@ Le dépôt contient les sources nécessaires, pas d'images de VM ni de données
 personnelles. Pour reconstruire le lab, utiliser une Debian minimale officielle
 et les scripts et procédures de ce dépôt ; les snapshots Epitech sont des
 références locales facultatives. Ne jamais partager les machines historiques,
-leurs disques, clés, captures privées ou sauvegardes. Une release GitHub
-pourra fournir une archive ZIP du **code** et la documentation ; les preuves
-publiques seront relues et anonymisées. Voir [distribution](docs/runbooks/distribution.md).
+leurs disques, clés, captures privées ou sauvegardes. Les releases GitHub fournissent une archive ZIP du **code** et de la documentation ; les preuves publiques sont relues et anonymisées. Voir [distribution](docs/runbooks/distribution.md).

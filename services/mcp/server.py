@@ -9,7 +9,7 @@ readonly = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentH
 
 @mcp.tool(annotations=readonly)
 def atlas_lab_status() -> dict:
-    """Live power state and SSH public host identity for the five dedicated ATLAS VMs only."""
+    """Live power state and SSH public host identity for the six dedicated ATLAS VMs only."""
     return status()
 
 

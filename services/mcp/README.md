@@ -1,7 +1,7 @@
 # ATLAS MCP — observateur privé
 
 Observateur local distinct de tout autre MCP. Ses trois outils sans argument sont
-strictement en lecture seule : statut des VM ATLAS, identité SSH publique attendue,
+strictement en lecture seule : statut des six VM ATLAS (trois opérationnelles et trois FRESH), identité SSH publique attendue,
 topologie et synthèse des preuves datées. Il n'authentifie aucune connexion SSH,
 ne lit aucun secret et ne permet ni shell arbitraire, ni contrôle VirtualBox,
 ni lecture de fichier libre. Le statut SSH ne prouve pas la disponibilité HTTP/DNS.

@@ -63,3 +63,46 @@ printf 'SHA256 témoin validé dans %s\n' "$RESTORE_TARGET"
 Exécuter chaque étape avec arrêt immédiat sur erreur (`set -eu` dans un script),
 conserver la cible pour inspection, puis relire les preuves. Le fichier témoin
 est public sur cette VM de recette : ne jamais y mettre de données sensibles.
+
+## Démarrage autonome — option sauvegarde locale (V3)
+
+À réaliser seulement après la réussite du parcours local `QUICKSTART.md`.
+Ajouter au serveur ATLAS un **nouveau VDI vide** dédié (2 Gio minimum pour ce
+lab) dans VirtualBox. Laisser les disques système existants intacts. Le mode
+`writethrough` évite qu'un retour de snapshot système affecte ce dépôt. À la
+console root du serveur, identifier sans ambiguïté le nouveau disque avec
+`lsblk -o NAME,SIZE,TYPE,FSTYPE,UUID,MOUNTPOINTS`, vérifier qu'il est vide et
+non monté, puis le partitionner/formater en ext4 manuellement. Ne jamais
+réutiliser une commande mkfs avec un nom de périphérique supposé. Monter par
+son UUID sous `/mnt/atlas-backup` et rendre le montage persistant dans `fstab`.
+Vérifier le montage avec `findmnt` et `mountpoint`, et vérifier que ce système
+de fichiers est distinct de celui de `/var/www/atlas-intranet`.
+
+À la console root du même serveur, créer un secret dédié et initialiser
+**uniquement un dépôt neuf** (si un dépôt existe, ne pas réinitialiser) :
+
+```bash
+apt-get install -y restic
+mountpoint -q /mnt/atlas-backup || exit 1
+install -d -m 0700 /etc/atlas-it-lab
+# Ne pas écraser un secret existant. Saisir une passphrase propre au lecteur.
+test ! -e /etc/atlas-it-lab/restic-password || exit 1
+(umask 077; read -rsp 'Mot de passe Restic : ' password; printf '\n'; \
+  test -n "$password" && printf '%s\n' "$password" > /etc/atlas-it-lab/restic-password)
+export RESTIC_REPOSITORY=/mnt/atlas-backup/restic
+export RESTIC_PASSWORD_FILE=/etc/atlas-it-lab/restic-password
+test -s "$RESTIC_PASSWORD_FILE" && test ! -e "$RESTIC_REPOSITORY" && restic init
+```
+
+Sur le contrôleur, reprendre le venv et sa configuration `.env`, puis :
+
+```bash
+make deploy PROFILE=segmented CONFIRM=ATLAS-IT-LAB BACKUP=yes \
+  ARGS='--limit atlas-srv -e atlas_backup_mount=/mnt/atlas-backup -e atlas_backup_repository=/mnt/atlas-backup/restic'
+```
+
+Revenir en SSH au serveur dédié, exécuter `sudo /usr/local/sbin/atlas-backup`,
+contrôler le snapshot et effectuer la restauration isolée ci-dessus. La
+passphrase doit être conservée dans un emplacement sécurisé indépendant du
+dépôt. L'option Azure demeure séparée : aucun SAS ni mot de passe n'est fourni
+par l'archive source.
