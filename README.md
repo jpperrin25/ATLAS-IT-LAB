@@ -8,7 +8,7 @@ supervision, sauvegarde et récupération. MVP visé : dimanche 3 janvier 2027.
 
 ## État actuel
 
-**MVP local V3 vérifié le 31/12/2026** sur trois clones Debian 13 : gateway
+**Version 1.0.0 — MVP hybride V3 vérifié le 31/12/2026** sur trois clones Debian 13 : gateway
 segmentée, SSH par clé, Nginx, DNS, supervision, Restic sur disque virtuel
 séparé et trois incidents simulés/résolus. Les trois rôles ont été déployés et
 rejoués sans changement. Les deux clones FRESH ont été déployés depuis leur bootstrap minimal, rejoués sans changement puis remis à leur snapshot de départ. Le provisionnement matériel reste manuel. La copie chiffrée hors site Azure a été restaurée et vérifiée ; le MCP privé en lecture seule a répondu via ChatGPT (3/3 outils).

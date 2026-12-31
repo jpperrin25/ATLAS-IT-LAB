@@ -1,6 +1,8 @@
 # Journal des changements
 
-## [Non publié]
+## [1.0.0] — 2026-12-31
+
+Première version pédagogique démontrable. Les mentions d’absence de déploiement ci-dessous sont les états historiques des étapes initiales.
 
 ### Ajouts
 - Structure du laboratoire, neuf rôles Ansible sans tâche opérationnelle.
