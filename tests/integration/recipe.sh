@@ -36,9 +36,9 @@ probe_ssh() {
   timeout 15 ssh "${ssh_options[@]}" "atlasadmin@$1" "$2"
 }
 if [[ $profile == segmented ]]; then
-  probe_ssh 192.168.56.30 'test "$(hostname)" = atlas-gw && test "$(sudo -n cat /etc/atlas-it-lab/managed)" = atlas-gw && test "$(sysctl -n net.ipv4.ip_forward)" = 1'
-  probe_ssh 192.168.56.10 'test "$(hostname)" = atlas-srv && test "$(sudo -n cat /etc/atlas-it-lab/managed)" = atlas-srv && test "$(sysctl -n net.ipv4.ip_forward)" = 0'
-  probe_ssh 192.168.56.20 'test "$(hostname)" = atlas-cli && test "$(sudo -n cat /etc/atlas-it-lab/managed)" = atlas-cli && test "$(sysctl -n net.ipv4.ip_forward)" = 0'
+  probe_ssh 192.168.56.30 'test "$(hostname)" = atlas-gw && test "$(sudo -n cat /etc/atlas-it-lab/managed)" = atlas-gw && test "$(/usr/sbin/sysctl -n net.ipv4.ip_forward)" = 1'
+  probe_ssh 192.168.56.10 'test "$(hostname)" = atlas-srv && test "$(sudo -n cat /etc/atlas-it-lab/managed)" = atlas-srv && test "$(/usr/sbin/sysctl -n net.ipv4.ip_forward)" = 0'
+  probe_ssh 192.168.56.20 'test "$(hostname)" = atlas-cli && test "$(sudo -n cat /etc/atlas-it-lab/managed)" = atlas-cli && test "$(/usr/sbin/sysctl -n net.ipv4.ip_forward)" = 0'
   probe_ssh 192.168.56.20 'ip -4 route get 192.168.77.10 | grep -qw "192.168.78.254"'
   probe_ssh 192.168.56.20 'test "$(dig +time=2 +tries=1 +short @192.168.77.10 intranet.atlas.test A)" = 192.168.77.10'
   probe_ssh 192.168.56.20 'test "$(curl --silent --show-error --output /dev/null --write-out "%{http_code}" --connect-timeout 3 --max-time 8 --noproxy "*" --resolve intranet.atlas.test:80:192.168.77.10 http://intranet.atlas.test/)" = 200'

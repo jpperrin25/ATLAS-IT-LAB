@@ -86,6 +86,10 @@ class LabContract(unittest.TestCase):
     def test_recipe_reads_private_marker_with_sudo(self):
         self.assertIn("sudo -n cat /etc/atlas-it-lab/managed", (ROOT / "tests/integration/recipe.sh").read_text())
 
+    def test_segmented_recipe_uses_sysctl_absolute_path(self):
+        recipe = (ROOT / "tests/integration/recipe.sh").read_text()
+        self.assertEqual(recipe.count("$(/usr/sbin/sysctl -n net.ipv4.ip_forward)"), 3)
+
     def test_gateway_plan_has_separate_data_segments_and_no_guest_nat(self):
         manifest = load("infrastructure/virtualbox/segmented.yml")
         networks = manifest["networks"]
