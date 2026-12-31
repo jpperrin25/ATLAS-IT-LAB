@@ -16,6 +16,20 @@ class AtlasMcpTests(unittest.TestCase):
         self.assertEqual(classify({"ATLAS-GW-FRESH"}), "fresh")
         self.assertEqual(classify(set()), "off")
 
+    def test_fresh_client_is_observed_and_conflicts_with_normal(self):
+        raw = '"ATLAS-CLI-FRESH" {three}\n'
+        self.assertEqual(parse_running(raw), {"ATLAS-CLI-FRESH"})
+        self.assertEqual(classify({"ATLAS-CLI-FRESH"}), "fresh")
+        self.assertEqual(classify({"ATLAS-CLI-FRESH", "ATLAS-GW"}), "mixed_conflict")
+        fake = subprocess.CompletedProcess(['VBoxManage'], 0, stdout=raw, stderr='')
+        with patch('atlas_status.subprocess.run', return_value=fake), patch('atlas_status.probe', return_value='host_identity_verified') as probe:
+            result = status()
+            self.assertEqual(len(result['machines']), 6)
+            self.assertEqual(sum(m['running'] for m in result['machines']), 1)
+            probe.assert_called_once()
+            self.assertEqual(probe.call_args.args[0], '192.168.56.20')
+            self.assertEqual(probe.call_args.args[1].name, 'atlas_it_lab_fresh_known_hosts')
+
     def test_match_only_exact_host_ed25519(self):
         self.assertTrue(matched_key("192.168.56.30", "192.168.56.30 ssh-ed25519 sample", "192.168.56.30 ssh-ed25519 sample"))
         self.assertFalse(matched_key("192.168.56.30", "192.168.56.30 ssh-ed25519 sample", "192.168.56.30 ssh-ed25519 different"))
