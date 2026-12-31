@@ -29,7 +29,7 @@ DNS/HTTP et les mises à jour explicitement autorisées. Aucun port entrant
 public, bridge, transfert via interface de gestion, ni routage IPv6.
 Pas de services d'administration exposés sur WAN. Les règles et routes
 doivent être vérifiées sur les nouvelles VM avant application.
-L'adressage est provisoire jusqu'à l'audit de chevauchement.
+L’adressage présenté est celui vérifié sur le lab local ; le contrôler avant toute reconstruction ailleurs.
 
 ## Sources et préservation
 
@@ -41,9 +41,7 @@ L'adressage est provisoire jusqu'à l'audit de chevauchement.
 | DAY05-ANSIBLE-SERVER | DAY05-00-DEBIAN-FRESH | Modèle privilégié pour les nouveaux clones indépendants |
 
 Vérification en console obligatoire : le nom d'un snapshot ne prouve pas sa
-minimalité. Préserver la source ; créer les deux nouveaux invités vierges
-(gateway/client) et un serveur ATLAS à partir de la base fraîche validée, en
-gardant les trois VM historiques comme références. Si un clone de snapshot
+minimalité. Préserver la source ; trois nouveaux invités ont été clonés de la base fraîche validée, et deux clones FRESH distincts gateway/serveur servent à la démonstration ; les VM historiques sont préservées. Si un clone de snapshot
 historique est utilisé, auditer les services et identités préexistants.
 Ne jamais démarrer simultanément une copie non régénérée sur le réseau
 d'origine.
@@ -62,3 +60,7 @@ SSH sur gestion seulement, flux DNS/HTTP client→serveur, refus des autres flux
 et absence d'exposition publique, restauration après incident. Le déploiement réel de la gateway, des services et des trois VM a été vérifié le 31/12 ; voir [preuves V3](../evidence/2026-12-31-recette-v3.md). Le failover et la haute disponibilité ne sont pas implémentés. Budget proposé : 2304 Mio de RAM invités et ≥5376 Mio de
 RAM disponible avant leur lancement simultané. Le HP ne disposait que
 d'environ 1,8 Gio le 31/12 : exécuter les validations séquentiellement.
+
+## Extension hybride validée
+
+La sauvegarde Restic chiffrée est copiée vers un compte Azure Blob privé dédié et a été restaurée. Un observateur MCP local expose trois outils sans argument au workspace ChatGPT privé via tunnel sortant. Aucun port de service n’est publié sur Internet ; aucune VM cloud ni VPN n’a été déployé. Voir [recette V3](../evidence/2026-12-31-recette-v3.md), [Restic Azure](../runbooks/restic-azure.md) et [MCP](../../services/mcp/README.md).

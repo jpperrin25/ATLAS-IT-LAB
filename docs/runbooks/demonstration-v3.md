@@ -57,11 +57,13 @@ make deploy PROFILE=segmented CONFIRM=ATLAS-IT-LAB \
   KNOWN_HOSTS="$HOME/.ssh/atlas_it_lab_fresh_known_hosts" ARGS="--limit atlas-srv"
 ```
 
-Le préflight est déjà vérifié ; le déploiement des rôles sur ces deux clones
-FRESH est volontairement laissé à la démonstration. Après usage, conserver les
-snapshots, éteindre les clones et redémarrer le lab normal. En cas d'ARP obsolète
+Le déploiement intégral des rôles sur ces deux clones FRESH a été vérifié le 31/12, suivi d’un second passage sans changement ; les deux machines ont ensuite été remises au snapshot de bootstrap. Après la démonstration, conserver les snapshots, éteindre les clones et redémarrer le lab normal. En cas d'ARP obsolète
 après le changement de lab, attendre le renouvellement des voisins et retester
 SSH ; ne jamais désactiver la vérification d'empreintes pour gagner du temps.
+
+## 5 — Extension hybride (facultative)
+
+Présenter la preuve de copie Restic sur Azure et la restauration vérifiée par SHA256. Ne pas montrer de secret ; renouveler le SAS de 24 h avant un test live. Le plugin privé ATLAS renvoie seulement l’état des VM, leur identité SSH publique et les preuves historiques ; un test des trois appels a réussi via ChatGPT. Le HP doit rester allumé et le runtime prêt.
 
 **À expliquer :** différence entre image Docker et playbook Ansible,
 idempotence, principe du moindre privilège, routage/NAT, supervision active,

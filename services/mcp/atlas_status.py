@@ -83,7 +83,8 @@ def last_validation() -> dict:
     return {"date": "2026-12-31", "kind": "historical_evidence_not_live",
             "gateway_server_client": "Ansible deployed with zero changes on repeat",
             "network": "management SSH, routed client DNS/HTTP and blocked direct data-LAN SSH verified",
-            "backup": "local encrypted Restic restored; matching SHA256 and configuration permissions",
+            "backup": "local and Azure off-site encrypted Restic copies restored; matching SHA256; local configuration permissions verified",
+            "fresh_reconstruction": "gateway and server rebuilt from bootstrap, both repeat changed=0, reset to bootstrap snapshots",
             "incidents": ["web service outage", "DNS service outage", "synthetic file loss"],
-            "limitations": ["not production", "no WAN-origin external probe", "fresh clones preflight only"],
+            "limitations": ["not production", "no WAN-origin external probe", "no third-party full reconstruction", "no continuous Azure replication"],
             "evidence": "docs/evidence/2026-12-31-recette-v3.md"}

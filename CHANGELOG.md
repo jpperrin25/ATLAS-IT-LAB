@@ -29,3 +29,8 @@ Aucune VM créée, aucun déploiement, aucune sauvegarde complète exécutée.
 - Restic chiffré, intégrité, restauration SHA256 et trois incidents validés.
 - Deux clones de démonstration vierges, confiance SSH séparée.
 - Preuves anonymisées et runbook de démonstration.
+
+- Copie Restic Azure Blob privée et restauration indépendante contrôlée.
+- Recette complète des deux clones FRESH puis restauration de leur bootstrap.
+- MCP observateur privé testé localement et via ChatGPT, trois outils sans argument.
+- Recette de sécurité SSH, nftables, absence de redirection NAT, intégrité des sauvegardes après reboot.

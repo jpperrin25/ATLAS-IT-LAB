@@ -11,8 +11,7 @@ supervision, sauvegarde et récupération. MVP visé : dimanche 3 janvier 2027.
 **MVP local V3 vérifié le 31/12/2026** sur trois clones Debian 13 : gateway
 segmentée, SSH par clé, Nginx, DNS, supervision, Restic sur disque virtuel
 séparé et trois incidents simulés/résolus. Les trois rôles ont été déployés et
-rejoués sans changement. Les snapshots de démonstration pré-Ansible sont prêts.
-Le provisionnement matériel reste manuel ; la copie chiffrée hors site Azure a également été restaurée et vérifiée.
+rejoués sans changement. Les deux clones FRESH ont été déployés depuis leur bootstrap minimal, rejoués sans changement puis remis à leur snapshot de départ. Le provisionnement matériel reste manuel. La copie chiffrée hors site Azure a été restaurée et vérifiée ; le MCP privé en lecture seule a répondu via ChatGPT (3/3 outils).
 La reconstruction complète chez un tiers reste une validation distincte.
 
 Voir la [recette opérationnelle datée](docs/evidence/2026-12-31-recette-v3.md)
@@ -49,6 +48,10 @@ CONFIRM=ATLAS-IT-LAB` après bootstrap ; sauvegarde exclue par défaut tant que
 le support externe et le secret ne sont pas configurés. La recette complète
 nécessite de vrais essais de filtrage, restauration et idempotence.
 
+## Architecture hybride
+
+Contrôleur Ubuntu + trois VM Debian 13 (gateway, serveur, client), réseaux de données distincts derrière nftables et réseau de gestion SSH séparé. Le stockage chiffré hors site est indépendant du lab ; le serveur MCP local communique par un tunnel sortant privé, sans port entrant WAN. Aucun serveur Azure permanent, VPN site-à-site ou haute disponibilité n’est mis en service à ce stade.
+
 ## Architecture et documentation
 
 - [V2 : profils léger/complet](docs/architecture/v2.md)
@@ -58,7 +61,7 @@ nécessite de vrais essais de filtrage, restauration et idempotence.
 - [Mise en service V3](docs/runbooks/bootstrap-v3.md)
 - [Recette — résultats V3](docs/evidence/2026-12-31-recette-v3.md) et [matrice V2](docs/matrice-tests-v2.md)
 - [Restauration locale](docs/runbooks/restauration-v2.md) et [sauvegarde hors site Azure](docs/runbooks/restic-azure.md)
-- [MCP observateur privé](services/mcp/README.md) (protocole local testé)
+- [MCP observateur privé](services/mcp/README.md) (protocole local et tunnel privé testés)
 - [Contribution](CONTRIBUTING.md) et [Gitflow](docs/gitflow.md)
 
 ## Reproduction et distribution

@@ -1,6 +1,8 @@
 """Unit tests for the fail-closed read-only MCP inventory mapping."""
 import unittest
-from atlas_status import classify, matched_key, parse_running, topology
+from unittest.mock import patch
+import subprocess
+from atlas_status import classify, matched_key, parse_running, topology, status, last_validation
 
 
 class AtlasMcpTests(unittest.TestCase):
@@ -18,6 +20,29 @@ class AtlasMcpTests(unittest.TestCase):
         self.assertTrue(matched_key("192.168.56.30", "192.168.56.30 ssh-ed25519 sample", "192.168.56.30 ssh-ed25519 sample"))
         self.assertFalse(matched_key("192.168.56.30", "192.168.56.30 ssh-ed25519 sample", "192.168.56.30 ssh-ed25519 different"))
         self.assertFalse(matched_key("192.168.56.30", "192.168.56.10 ssh-ed25519 sample", "192.168.56.30 ssh-ed25519 sample"))
+
+    def test_mixed_runtime_never_probes_an_identity(self):
+        fake = subprocess.CompletedProcess(['VBoxManage'], 0,
+            stdout='"ATLAS-GW" {one}\n"ATLAS-SRV-FRESH" {two}\n', stderr='')
+        with patch('atlas_status.subprocess.run', return_value=fake), patch('atlas_status.probe') as probe:
+            result = status()
+            self.assertEqual(result['lab_mode'], 'mixed_conflict')
+            probe.assert_not_called()
+            self.assertTrue(all(m['ssh_host_identity'] == 'skipped_mixed_lab'
+                                for m in result['machines'] if m['running']))
+
+    def test_virtualbox_unavailable_fails_closed(self):
+        with patch('atlas_status.subprocess.run', side_effect=OSError()), patch('atlas_status.probe') as probe:
+            result = status()
+            self.assertEqual(result['lab_mode'], 'unknown')
+            self.assertEqual(result['machines'], [])
+            probe.assert_not_called()
+
+    def test_evidence_stays_historical(self):
+        result = last_validation()
+        self.assertEqual(result['kind'], 'historical_evidence_not_live')
+        self.assertIn('Azure', result['backup'])
+        self.assertIn('changed=0', result['fresh_reconstruction'])
 
     def test_demo_topology_is_not_production(self):
         result = topology()
