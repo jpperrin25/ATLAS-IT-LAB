@@ -32,6 +32,7 @@ for path in files:
 print(f'YAML : {len(files)} fichiers analysés avec PyYAML')
 PY
   python3 -m unittest discover -s tests/static -v
+  python3 -m unittest discover -s services/mcp -p test_server.py -v
 elif command -v python3 >/dev/null 2>&1; then
   printf 'NON EXÉCUTÉ : module Python absent : PyYAML\n'
   missing=$((missing + 1))
