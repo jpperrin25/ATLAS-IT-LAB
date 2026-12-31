@@ -11,7 +11,7 @@ Usage: guest-bootstrap.sh --hostname atlas-srv|atlas-cli|atlas-gw --expected-uui
   [--controller-key-fingerprint SHA256:...] [--admin atlasadmin]
   [--apply --confirm ATLAS-IT-LAB]
 Default: print a nonmutating plan. Apply only at the new guest's local root console.
-UUID is the NEW clone hardware UUID shown by VBoxManage showvminfo.
+UUID is the NEW clone DMI product_uuid verified against VirtualBox hardware UUID.
 HELP
 }
 apply=false; segmented=false; confirm=''; target=''; uuid=''; nat=''; hostonly=''; server=''; client=''; key=''; fingerprint=''; admin=atlasadmin
@@ -179,7 +179,7 @@ if ! head -n 1 /etc/ssh/sshd_config | grep -qx 'Include /etc/ssh/sshd_config.d/0
 fi
 install -d -m 0755 /run/sshd
 sshd -t
-sshd -T -C "user=$admin,host=$target,addr=192.168.56.1" | grep -qx 'pubkeyauthentication yes' || fail 'sshd refuse les clés publiques'
+sshd -T -C "user=$admin,host=$target,addr=192.168.56.1" | grep -x 'pubkeyauthentication yes' >/dev/null || fail 'sshd refuse les clés publiques'
 if [[ ! -e $state/identity.done ]]; then
   # Separate checkpoint makes retries retain the new identity even after service failure.
   rm -f /etc/machine-id /var/lib/dbus/machine-id

@@ -6,7 +6,7 @@ Le bootstrap est exécuté manuellement depuis la console VirtualBox **root du n
 
 ## Préparer les informations sans modifier l'invité
 
-Conserver le nom/UUID des VM originales. Dans les informations VirtualBox du **nouveau clone**, relever son UUID matériel (hardware UUID), sa MAC NAT et sa MAC host-only. L'UUID matériel peut différer de l'UUID d'enregistrement de la VM : utiliser la valeur hardware, pas une valeur supposée. La commande de provisionnement V2 doit afficher ces informations ; les vérifier aussi dans `VBoxManage showvminfo`.
+Conserver le nom/UUID des VM originales. Dans les informations VirtualBox du **nouveau clone**, relever son UUID matériel (hardware UUID), sa MAC NAT et sa MAC host-only. L'UUID matériel peut différer de l'UUID d'enregistrement de la VM : utiliser la valeur hardware, pas une valeur supposée. La commande de provisionnement V2 doit afficher ces informations ; les vérifier aussi dans `VBoxManage showvminfo`. Lire `cat /sys/class/dmi/id/product_uuid` dans le clone : Debian peut inverser les octets des trois premiers champs SMBIOS. Comparer la valeur au hardware UUID (ou à sa conversion `uuid.UUID(bytes_le=uuid.UUID(hardware_uuid).bytes)` en Python), puis fournir la valeur DMI constatée à `--expected-uuid`.
 
 Copier dans le clone le script et **uniquement la clé publique** du contrôleur (par exemple `~/.ssh/atlas_it_lab.pub` sur Ubuntu), par un support local revu. Ne jamais copier sa clé privée. Comparer l'empreinte publique affichée par `ssh-keygen -lf ~/.ssh/atlas_it_lab.pub -E sha256` sur le contrôleur. Remplacer toutes les valeurs ci-dessous par celles du nouveau clone. Ne pas utiliser de valeurs fictives.
 

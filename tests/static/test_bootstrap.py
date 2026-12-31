@@ -86,6 +86,26 @@ class BootstrapTests(unittest.TestCase):
         result = self.run_script("--public-key-file", str(self.key.with_suffix("")))
         self.assertNotEqual(result.returncode, 0)
 
+    def test_ssh_policy_check_consumes_entire_output(self):
+        # OpenSSH may write more than a pipe buffer after the matching line.
+        # Execute the actual check under pipefail with a deterministic producer.
+        check = next(line for line in SCRIPT.read_text().splitlines()
+                     if line.startswith("sshd -T -C ") and "pubkeyauthentication yes" in line)
+        for enabled in ("yes", "no"):
+            with self.subTest(enabled=enabled):
+                # Stub only the finite output producer, not the policy check.
+                harness = f"""set -euo pipefail
+admin=atlasadmin; target=atlas-gw
+fail() {{ exit 1; }}
+sshd() {{
+    printf 'pubkeyauthentication {enabled}\\n'
+    python3 -c 'print("other setting value\\n" * 10000, end="")'
+}}
+"""
+                result = subprocess.run(["bash", "-c", harness + check], text=True,
+                                        capture_output=True, timeout=5)
+                self.assertEqual(result.returncode == 0, enabled == "yes", result.stderr)
+
     def test_syntax(self):
         subprocess.run(["bash", "-n", str(SCRIPT)], check=True)
 

@@ -84,8 +84,14 @@ ssh-keygen -lf ~/.ssh/atlas_it_lab.pub -E sha256
 
 Transférer uniquement le script `scripts/bootstrap/guest-bootstrap.sh` et la
 clé **publique** dans le clone via une méthode locale de confiance. Jamais
-la clé privée. Relever UUID matériel et MAC observés, remplacer les valeurs
-ci-dessous ; lancer d'abord sans --apply pour relire le plan.
+la clé privée. Relever les MAC et l'UUID matériel VirtualBox, puis lire
+`cat /sys/class/dmi/id/product_uuid` en console du nouveau clone. Debian peut
+présenter les trois premiers champs de l'UUID SMBIOS en ordre d'octets inversé :
+sur le contrôleur, vérifier cette correspondance avec
+`python3 -c 'import uuid,sys; print(uuid.UUID(bytes_le=uuid.UUID(sys.argv[1]).bytes))' UUID_HARDWARE`.
+Utiliser la valeur DMI effectivement lue et rapprochée du clone (jamais celle
+d'un original). Remplacer les valeurs ci-dessous ; lancer d'abord sans
+`--apply` pour relire le plan.
 
 ```bash
 # Console root, ATLAS-GW seulement
