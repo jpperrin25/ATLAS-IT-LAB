@@ -1,0 +1,44 @@
+table inet atlas_lab {
+ chain input {
+  type filter hook input priority 0; policy drop;
+  iifname "lo" accept
+  ct state established,related accept
+{% if atlas_segmented | default(false) %}
+  iifname "{{ atlas_mgmt_iface }}" ip saddr 192.168.56.1 tcp dport 22 accept
+  iifname "{{ atlas_mgmt_iface }}" ip saddr 192.168.56.1 ip protocol icmp accept
+{% if 'atlas_gateways' in group_names %}
+  iifname "{{ atlas_wan_iface }}" udp sport 67 udp dport 68 accept
+  iifname "{{ atlas_server_iface }}" ip saddr {{ atlas_server_network }} ip protocol icmp accept
+  iifname "{{ atlas_client_iface }}" ip saddr {{ atlas_client_network }} ip protocol icmp accept
+{% elif 'atlas_servers' in group_names %}
+  iifname "{{ atlas_server_iface }}" ip saddr { {{ atlas_server_network }}, {{ atlas_client_network }} } tcp dport { 53, 80 } accept
+  iifname "{{ atlas_server_iface }}" ip saddr { {{ atlas_server_network }}, {{ atlas_client_network }} } udp dport 53 accept
+{% endif %}
+{% else %}
+  ip protocol icmp accept
+  ip6 nexthdr ipv6-icmp accept
+  ip saddr {{ atlas_lab_subnet }} tcp dport 22 accept
+{% if 'atlas_servers' in group_names %}  ip saddr {{ atlas_lab_subnet }} tcp dport { 53, 80 } accept
+  ip saddr {{ atlas_lab_subnet }} udp dport 53 accept
+{% endif %}
+{% endif %}
+ }
+ chain forward {
+  type filter hook forward priority 0; policy drop;
+{% if atlas_segmented | default(false) and 'atlas_gateways' in group_names %}
+  ct state established,related accept
+  iifname "{{ atlas_client_iface }}" oifname "{{ atlas_server_iface }}" ip saddr {{ atlas_client_network }} ip daddr {{ atlas_server_service_ip }} tcp dport { 53, 80 } accept
+  iifname "{{ atlas_client_iface }}" oifname "{{ atlas_server_iface }}" ip saddr {{ atlas_client_network }} ip daddr {{ atlas_server_service_ip }} udp dport 53 accept
+{% for iface, subnet in [(atlas_server_iface, atlas_server_network), (atlas_client_iface, atlas_client_network)] %}
+  iifname "{{ iface }}" oifname "{{ atlas_wan_iface }}" ip saddr {{ subnet }} tcp dport { 53, 80, 443 } accept
+  iifname "{{ iface }}" oifname "{{ atlas_wan_iface }}" ip saddr {{ subnet }} udp dport 53 accept
+{% endfor %}
+{% endif %}
+ }
+{% if atlas_segmented | default(false) and 'atlas_gateways' in group_names %}
+ chain postrouting {
+  type nat hook postrouting priority srcnat; policy accept;
+  oifname "{{ atlas_wan_iface }}" ip saddr { {{ atlas_server_network }}, {{ atlas_client_network }} } masquerade
+ }
+{% endif %}
+}

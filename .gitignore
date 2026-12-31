@@ -35,3 +35,21 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+
+# Mission 02 : variantes d’inventaires privés et archives VirtualBox
+ansible/inventories/**/local*
+ansible/inventories/**/production*
+*.vhd
+*.vhdx
+*.qcow2
+*.sav
+*.nvram
+*.vmem
+*.vdi.*
+*.vmdk.*
+*.7z
+*.zip
+*.tgz
+*.tar.zst
+*.img
+*.hdd

@@ -1,0 +1,11 @@
+[Unit]
+Description=ATLAS client independent HTTP and DNS probe
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/atlas-client
+User=nobody
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes

@@ -1,0 +1,41 @@
+---
+state: plan-only
+networks:
+  management:
+    kind: host-only
+    cidr: 192.168.56.0/24
+    controller: 192.168.56.1
+  servers:
+    kind: internal
+    name: atlas-server-lan
+    cidr: 192.168.77.0/24
+  clients:
+    kind: internal
+    name: atlas-client-lan
+    cidr: 192.168.78.0/24
+machines:
+  ATLAS-GW:
+    memory_mib: 512
+    cpus: 1
+    nat: true
+    addresses:
+      management: 192.168.56.30
+      servers: 192.168.77.254
+      clients: 192.168.78.254
+  ATLAS-SRV:
+    memory_mib: 1024
+    cpus: 1
+    nat: false
+    addresses:
+      management: 192.168.56.10
+      servers: 192.168.77.10
+    default_gateway: 192.168.77.254
+  ATLAS-CLI:
+    memory_mib: 768
+    cpus: 1
+    nat: false
+    addresses:
+      management: 192.168.56.20
+      clients: 192.168.78.20
+    default_gateway: 192.168.78.254
+minimum_available_host_mib: 5376

@@ -1,0 +1,6 @@
+---
+- name: Reload client timer
+  ansible.builtin.systemd_service:
+    name: atlas-client.timer
+    daemon_reload: true
+    state: restarted

@@ -1,2 +1,14 @@
 ---
-[]
+- name: Install small baseline without Ansible on guests
+  ansible.builtin.apt:
+    name: "{{ common_packages + ['sudo', 'python3'] }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+- name: Create managed configuration directory
+  ansible.builtin.file:
+    path: /etc/atlas-it-lab
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
