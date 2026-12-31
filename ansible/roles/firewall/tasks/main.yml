@@ -1,2 +1,115 @@
 ---
-[]
+- name: Install nftables
+  ansible.builtin.apt:
+    name: nftables
+    state: present
+- name: Inspect only ATLAS firewall table
+  ansible.builtin.command: /usr/sbin/nft list table inet atlas_lab
+  register: atlas_old_firewall
+  failed_when: atlas_old_firewall.rc not in [0, 1]
+  changed_when: false
+  check_mode: false
+- name: Inspect previous persistent scoped rules
+  ansible.builtin.stat:
+    path: /etc/atlas-it-lab/firewall.nft
+  register: atlas_previous_firewall_file
+- name: Read previous persistent scoped rules
+  ansible.builtin.slurp:
+    src: /etc/atlas-it-lab/firewall.nft
+  register: atlas_previous_firewall_content
+  when: atlas_previous_firewall_file.stat.exists
+- name: Stage validated firewall rules
+  ansible.builtin.template:
+    src: atlas.nft.j2
+    dest: /etc/atlas-it-lab/firewall.nft
+    owner: root
+    group: root
+    mode: '0600'
+    validate: /usr/sbin/nft -c -f %s
+  register: atlas_firewall_config
+- name: Install persistent scoped firewall service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/atlas-firewall.service
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=ATLAS scoped guest firewall
+      Before=network.target
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/sbin/atlas-firewall-start
+      RemainAfterExit=yes
+      [Install]
+      WantedBy=multi-user.target
+- name: Install idempotent firewall loader
+  ansible.builtin.copy:
+    dest: /usr/local/sbin/atlas-firewall-start
+    mode: '0700'
+    content: |
+      #!/bin/sh
+      set -eu
+      candidate=$(mktemp /run/atlas-firewall.XXXXXX)
+      trap 'rm -f "$candidate"' EXIT
+      if /usr/sbin/nft list table inet atlas_lab >/dev/null 2>&1; then
+        echo 'delete table inet atlas_lab' > "$candidate"
+      fi
+      cat /etc/atlas-it-lab/firewall.nft >> "$candidate"
+      /usr/sbin/nft -c -f "$candidate"
+      /usr/sbin/nft -f "$candidate"
+- name: Apply firewall with independent timed rollback
+  when: not ansible_check_mode and (atlas_firewall_config.changed or atlas_old_firewall.rc != 0)
+  block:
+    - name: Save previous scoped table
+      ansible.builtin.copy:
+        dest: /run/atlas-firewall-before.nft
+        content: '{{ atlas_old_firewall.stdout }}'
+        mode: '0600'
+    - name: Save previous persistent scoped rules for rollback
+      ansible.builtin.copy:
+        dest: /run/atlas-firewall-before.conf
+        content: "{{ atlas_previous_firewall_content.content | default('') | b64decode }}"
+        mode: '0600'
+    - name: Install independent rollback executable
+      ansible.builtin.copy:
+        dest: /run/atlas-firewall-rollback
+        mode: '0700'
+        content: |
+          #!/bin/sh
+          /usr/sbin/nft delete table inet atlas_lab 2>/dev/null || true
+          if [ -s /run/atlas-firewall-before.nft ]; then
+            /usr/sbin/nft -f /run/atlas-firewall-before.nft
+          fi
+          {% if atlas_previous_firewall_file.stat.exists %}
+          cp /run/atlas-firewall-before.conf /etc/atlas-it-lab/firewall.nft
+          {% else %}
+          rm -f /etc/atlas-it-lab/firewall.nft
+          {% endif %}
+    - name: Arm guest-local rollback in two minutes
+      ansible.builtin.command: >-
+        systemd-run --unit=atlas-firewall-rollback --on-active=120 /run/atlas-firewall-rollback
+      changed_when: true
+    - name: Activate scoped firewall
+      ansible.builtin.command: /usr/local/sbin/atlas-firewall-start
+      changed_when: true
+    - name: Force a fresh controller connection
+      ansible.builtin.meta: reset_connection
+    - name: Prove controller reconnect through active firewall
+      ansible.builtin.wait_for_connection:
+        timeout: 45
+    - name: Confirm remote execution
+      ansible.builtin.ping:
+    - name: Cancel rollback after successful reconnect
+      ansible.builtin.systemd_service:
+        name: atlas-firewall-rollback.timer
+        state: stopped
+  rescue:
+    - name: Report rollback remains armed on guest
+      ansible.builtin.fail:
+        msg: >-
+          Firewall verification failed. Guest-local rollback remains armed;
+          reconnect after 120 seconds and inspect before retrying.
+- name: Enable scoped firewall persistence
+  ansible.builtin.systemd_service:
+    name: atlas-firewall
+    daemon_reload: true
+    enabled: true

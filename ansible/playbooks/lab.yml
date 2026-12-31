@@ -1,0 +1,3 @@
+---
+- name: Import canonical ATLAS deployment
+  ansible.builtin.import_playbook: ../site.yml

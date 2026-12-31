@@ -1,4 +1,5 @@
-# Rôle common
+# common
 
-Squelette uniquement, sans configuration ni tâche opérationnelle.
-Définir variables, risques, tests et retour arrière avant implémentation.
+Installs a small Debian baseline and creates the managed configuration directory. Never installs Ansible on guests.
+
+See ../../README.md for deployment guards, local configuration, operational checks and check-mode limitations. Use the role through canonical site.yml so its mandatory guards execute.

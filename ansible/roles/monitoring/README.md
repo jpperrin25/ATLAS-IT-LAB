@@ -1,4 +1,5 @@
-# Rôle monitoring
+# monitoring
 
-Squelette uniquement, sans configuration ni tâche opérationnelle.
-Définir variables, risques, tests et retour arrière avant implémentation.
+Runs independent timestamped HTTP/DNS checks through a lightweight systemd timer; journal records failures.
+
+See ../../README.md for deployment guards, local configuration, operational checks and check-mode limitations. Use the role through canonical site.yml so its mandatory guards execute.

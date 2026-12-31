@@ -1,0 +1,11 @@
+[Unit]
+Description=ATLAS monitoring independent HTTP and DNS probe
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/atlas-monitoring
+User=nobody
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes

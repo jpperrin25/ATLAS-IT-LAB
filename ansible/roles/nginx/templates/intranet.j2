@@ -1,0 +1,7 @@
+server {
+  listen {{ atlas_server_service_ip | default(ansible_host) }}:80 default_server;
+  server_name intranet.atlas.test atlas-srv.atlas.test;
+  root /var/www/atlas-intranet;
+  index index.html;
+  location / { try_files $uri $uri/ =404; }
+}

@@ -1,2 +1,5 @@
 ---
-{}
+backup_mount: "{{ atlas_backup_mount | default('') }}"
+backup_repository: "{{ atlas_backup_repository | default('') }}"
+backup_password_file: >-
+  {{ atlas_backup_password_file | default('/etc/atlas-it-lab/restic-password') }}

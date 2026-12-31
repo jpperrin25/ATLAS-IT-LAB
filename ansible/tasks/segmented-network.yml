@@ -1,0 +1,79 @@
+---
+- name: Read IPv4 addresses from the dedicated guest
+  ansible.builtin.command: ip -j -4 address show
+  register: atlas_ipv4
+  changed_when: false
+  check_mode: false
+  tags: [always]
+- name: Initialize interface mapping
+  ansible.builtin.set_fact:
+    atlas_interface_by_address: {}
+  tags: [always]
+- name: Map addresses to observed interface names
+  ansible.builtin.set_fact:
+    atlas_interface_by_address: >-
+      {{ atlas_interface_by_address | combine({item.1.local: item.0.ifname}) }}
+  loop: "{{ atlas_ipv4.stdout | from_json | subelements('addr_info', skip_missing=True) }}"
+  tags: [always]
+- name: Require each configured interface address
+  ansible.builtin.assert:
+    that:
+      - item.value in atlas_interface_by_address
+      - atlas_interface_by_address[item.value] is match('^[a-zA-Z0-9_.-]+$')
+  loop: "{{ atlas_addresses | dict2items }}"
+  tags: [always]
+- name: Require physically distinct data and management interfaces
+  ansible.builtin.assert:
+    that:
+      - atlas_addresses.management == ansible_host
+      - >-
+        (atlas_addresses.values() | map('extract', atlas_interface_by_address)
+        | unique | list | length)
+        == (atlas_addresses | length)
+  tags: [always]
+- name: Read IPv4 default route
+  ansible.builtin.command: ip -j -4 route show default
+  register: atlas_route_raw
+  changed_when: false
+  check_mode: false
+  tags: [always]
+- name: Parse default route
+  ansible.builtin.set_fact:
+    atlas_routes: "{{ atlas_route_raw.stdout | from_json }}"
+    atlas_mgmt_iface: "{{ atlas_interface_by_address[atlas_addresses.management] }}"
+  tags: [always]
+- name: Require one default route
+  ansible.builtin.assert:
+    that: atlas_routes | length == 1
+  tags: [always]
+- name: Set server interface
+  ansible.builtin.set_fact:
+    atlas_server_iface: "{{ atlas_interface_by_address[atlas_addresses.servers] }}"
+  when: "'servers' in atlas_addresses"
+  tags: [always]
+- name: Set client interface
+  ansible.builtin.set_fact:
+    atlas_client_iface: "{{ atlas_interface_by_address[atlas_addresses.clients] }}"
+  when: "'clients' in atlas_addresses"
+  tags: [always]
+- name: Require a routed guest to use its gateway
+  ansible.builtin.assert:
+    that:
+      - atlas_routes[0].gateway | default('') == atlas_expected_gateway
+      - >-
+        atlas_routes[0].dev == (atlas_server_iface if 'atlas_servers' in group_names
+        else atlas_client_iface)
+  when: "'atlas_gateways' not in group_names"
+  tags: [always]
+- name: Identify WAN on gateway
+  ansible.builtin.set_fact:
+    atlas_wan_iface: "{{ atlas_routes[0].dev }}"
+  when: "'atlas_gateways' in group_names"
+  tags: [always]
+- name: Require WAN distinct from all private interfaces
+  ansible.builtin.assert:
+    that:
+      - atlas_wan_iface is match('^[a-zA-Z0-9_.-]+$')
+      - atlas_wan_iface not in [atlas_mgmt_iface, atlas_server_iface, atlas_client_iface]
+  when: "'atlas_gateways' in group_names"
+  tags: [always]

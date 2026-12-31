@@ -1,2 +1,6 @@
 ---
-[]
+- name: Reload backup timer
+  ansible.builtin.systemd_service:
+    name: atlas-backup.timer
+    daemon_reload: true
+    state: restarted

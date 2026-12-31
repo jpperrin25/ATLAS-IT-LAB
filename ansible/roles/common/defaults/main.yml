@@ -1,2 +1,6 @@
 ---
-{}
+common_packages:
+  - ca-certificates
+  - curl
+  - dnsutils
+common_timezone: Europe/Paris

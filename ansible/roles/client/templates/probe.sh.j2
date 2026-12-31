@@ -1,0 +1,8 @@
+#!/bin/sh
+# Each probe emits its own timestamp, status and evidence to the journal.
+status=0
+printf 'timestamp=%s host=%s\n' "$(date -u +%FT%TZ)" "$(hostname)"
+if page=$(curl --fail --silent --show-error --max-time 10 --resolve intranet.atlas.test:80:{{ atlas_server_service_ip | default('192.168.56.10') }} http://intranet.atlas.test/) && printf '%s\n' "$page" | grep -F 'ATLAS IT LAB' >/dev/null; then echo 'http=ok'; else echo 'http=failed'; status=1; fi
+answer=$(dig +time=3 +tries=1 +short @{{ atlas_server_service_ip | default('192.168.56.10') }} intranet.atlas.test A)
+if [ "$answer" = {{ atlas_server_service_ip | default('192.168.56.10') }} ]; then echo 'dns=ok address={{ atlas_server_service_ip | default('192.168.56.10') }}'; else echo "dns=failed answer=$answer"; status=1; fi
+exit "$status"

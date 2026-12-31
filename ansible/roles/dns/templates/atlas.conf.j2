@@ -1,0 +1,9 @@
+bind-interfaces
+listen-address={{ atlas_server_service_ip | default('192.168.56.10') }}
+no-resolv
+no-hosts
+domain-needed
+bogus-priv
+local=/atlas.test/
+host-record=atlas-srv.atlas.test,intranet.atlas.test,{{ atlas_server_service_ip | default('192.168.56.10') }}
+host-record=atlas-cli.atlas.test,{{ atlas_client_service_ip | default('192.168.56.20') }}

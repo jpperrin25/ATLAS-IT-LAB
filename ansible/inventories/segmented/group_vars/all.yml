@@ -1,0 +1,10 @@
+---
+ansible_user: atlasadmin
+ansible_connection: ssh
+ansible_ssh_private_key_file: ~/.ssh/atlas_it_lab
+atlas_segmented: true
+atlas_lab_subnet: 192.168.56.0/24
+atlas_server_network: 192.168.77.0/24
+atlas_client_network: 192.168.78.0/24
+atlas_server_service_ip: 192.168.77.10
+atlas_client_service_ip: 192.168.78.20

@@ -1,2 +1,6 @@
 ---
-[]
+- name: Reload monitoring timer
+  ansible.builtin.systemd_service:
+    name: atlas-monitoring.timer
+    daemon_reload: true
+    state: restarted

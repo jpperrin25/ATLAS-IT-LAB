@@ -1,15 +1,3 @@
 ---
-- name: Squelette ATLAS IT LAB sans opération
-  hosts: lab
-  gather_facts: false
-  become: false
-  roles:
-    - common
-    - hostname
-    - users
-    - ssh
-    - dns
-    - nginx
-    - firewall
-    - monitoring
-    - backup
+- name: Import canonical ATLAS deployment
+  ansible.builtin.import_playbook: ../site.yml

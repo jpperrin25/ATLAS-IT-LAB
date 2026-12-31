@@ -1,0 +1,41 @@
+---
+- name: Require segmented gateway identity
+  ansible.builtin.assert:
+    that:
+      - atlas_segmented | default(false)
+      - inventory_hostname == 'atlas-gw'
+      - ansible_host == '192.168.56.30'
+- name: Verify active scoped forwarding firewall before enabling routing
+  ansible.builtin.command: /usr/sbin/nft list chain inet atlas_lab forward
+  register: atlas_gateway_filter
+  changed_when: false
+  check_mode: false
+- name: Require deny by default
+  ansible.builtin.assert:
+    that: "'policy drop' in atlas_gateway_filter.stdout"
+- name: Persist IPv4 forwarding and disable IPv6 forwarding
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/90-atlas-gateway.conf
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      net.ipv4.ip_forward=1
+      net.ipv6.conf.all.forwarding=0
+  register: atlas_gateway_sysctl
+- name: Read current IPv4 forwarding
+  ansible.builtin.command: sysctl -n net.ipv4.ip_forward
+  changed_when: false
+  check_mode: false
+  register: atlas_current_forwarding
+- name: Read current IPv6 forwarding
+  ansible.builtin.command: sysctl -n net.ipv6.conf.all.forwarding
+  changed_when: false
+  check_mode: false
+  register: atlas_current_ipv6_forwarding
+- name: Apply only the scoped forwarding policy
+  ansible.builtin.command: sysctl -p /etc/sysctl.d/90-atlas-gateway.conf
+  changed_when: true
+  when: >-
+    atlas_gateway_sysctl.changed or atlas_current_forwarding.stdout != '1'
+    or atlas_current_ipv6_forwarding.stdout != '0'
