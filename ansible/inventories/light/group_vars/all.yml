@@ -1,0 +1,10 @@
+---
+atlas_profile: light
+atlas_client_mode: ubuntu_host_manual
+atlas_min_host_available_mib: 3072
+atlas_srv_memory_mib: 1024
+atlas_srv_vcpus: 1
+atlas_srv_disk_gib: 16
+atlas_cli_memory_mib: 0
+atlas_cli_vcpus: 0
+atlas_cli_disk_gib: 0

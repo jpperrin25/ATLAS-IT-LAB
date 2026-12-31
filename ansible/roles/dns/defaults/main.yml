@@ -1,2 +1,8 @@
 ---
-{}
+dns_package: dnsmasq
+dns_listen_address: "{{ atlas_srv_address }}"
+dns_domain: "{{ atlas_domain }}"
+dns_allowed_cidr: "{{ atlas_lab_cidr }}"
+dns_records:
+  - name: intranet.atlas.test
+    address: "{{ atlas_srv_address }}"

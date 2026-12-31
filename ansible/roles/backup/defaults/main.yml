@@ -1,2 +1,9 @@
 ---
-{}
+backup_sources:
+  - /etc/nginx
+  - /etc/dnsmasq.d
+  - /etc/nftables.conf
+backup_staging_directory: /var/backups/atlas-it-lab
+backup_retention_days: 7
+backup_file_mode: '0600'
+backup_external_destination: ''

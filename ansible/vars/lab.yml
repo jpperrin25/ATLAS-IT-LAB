@@ -1,0 +1,13 @@
+---
+# Intentions d’architecture, non appliquées par les rôles encore vides.
+atlas_os_family: Debian
+atlas_installation: minimal_no_gui
+atlas_lab_cidr: 192.168.56.0/24
+atlas_hostonly_host_address: 192.168.56.1
+atlas_srv_address: 192.168.56.10
+atlas_cli_address: 192.168.56.20
+atlas_prefix_length: 24
+atlas_nat_enabled: true
+atlas_port_forwarding: []
+atlas_bridged_enabled: false
+atlas_domain: atlas.test

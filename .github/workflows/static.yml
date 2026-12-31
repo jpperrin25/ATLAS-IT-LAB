@@ -25,7 +25,7 @@ jobs:
           python -m pip install 'ansible-core==2.18.6' 'ansible-lint==25.1.3' 'yamllint==1.35.1'
           sudo apt-get update
           sudo apt-get install --yes shellcheck
-      - name: YAML, Ansible and Bash
+      - name: YAML, lab contracts, Ansible profiles and Bash
         run: bash scripts/diagnostics/validate.sh --strict --skip-secrets
   secrets:
     runs-on: ubuntu-latest

@@ -1,2 +1,6 @@
 ---
-{}
+monitoring_backend: systemd_journal
+monitoring_interval_seconds: 300
+monitoring_http_url: "http://{{ atlas_srv_address }}/"
+monitoring_disk_warning_percent: 80
+monitoring_memory_warning_percent: 85

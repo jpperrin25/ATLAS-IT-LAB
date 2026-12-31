@@ -1,0 +1,14 @@
+---
+- name: Préparation du serveur ATLAS sans déploiement
+  hosts: atlas_servers
+  gather_facts: false
+  become: false
+  vars_files:
+    - ../vars/lab.yml
+  roles:
+    - common
+    - nginx
+    - dns
+    - firewall
+    - monitoring
+    - backup

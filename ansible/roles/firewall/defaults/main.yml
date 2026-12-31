@@ -1,2 +1,9 @@
 ---
-{}
+firewall_backend: nftables
+firewall_input_policy: drop
+firewall_forward_policy: drop
+firewall_allowed_sources:
+  - "{{ atlas_lab_cidr }}"
+firewall_tcp_ports: [22, 53, 80]
+firewall_udp_ports: [53]
+firewall_ipv6_input_policy: drop
