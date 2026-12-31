@@ -1,0 +1,9 @@
+---
+# Adresses de documentation uniquement ; aucun hôte réel.
+all:
+  children:
+    lab:
+      hosts:
+        atlas_example:
+          ansible_host: 192.0.2.10
+          ansible_user: lab_example
