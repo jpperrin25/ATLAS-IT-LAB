@@ -53,3 +53,6 @@ ansible/inventories/**/production*
 *.tar.zst
 *.img
 *.hdd
+
+# Contrôles locaux du dépôt et dépendances Ansible
+.ansible/

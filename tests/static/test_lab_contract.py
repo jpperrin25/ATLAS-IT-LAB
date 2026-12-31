@@ -92,6 +92,17 @@ class LabContract(unittest.TestCase):
         self.assertIn("atlas_known_hosts_file", play)
         self.assertIn("ATLAS_KNOWN_HOSTS_FILE", recipe)
 
+    def test_controller_config_uses_own_ssh_key_for_deploy_and_recipe(self):
+        makefile = (ROOT / "Makefile").read_text()
+        recipe = (ROOT / "tests/integration/recipe.sh").read_text()
+        example = (ROOT / ".env.example").read_text()
+        self.assertIn("SSH_KEY ?=", makefile)
+        self.assertIn("ansible_ssh_private_key_file=$(SSH_KEY)", makefile)
+        self.assertIn('ATLAS_SSH_KEY="$(SSH_KEY)"', makefile)
+        self.assertIn("ATLAS_SSH_KEY:-", recipe)
+        self.assertIn("SSH_KEY=", example)
+        self.assertIn("KNOWN_HOSTS=", example)
+
     def test_recipe_reads_private_marker_with_sudo(self):
         self.assertIn("sudo -n cat /etc/atlas-it-lab/managed", (ROOT / "tests/integration/recipe.sh").read_text())
 

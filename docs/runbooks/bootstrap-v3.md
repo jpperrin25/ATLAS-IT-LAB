@@ -1,6 +1,6 @@
 # V3 — Mise en service des trois invités
 
-Ce guide est exécuté manuellement, sur **les seuls clones ATLAS**. Les trois VM
+Ce guide est exécuté manuellement, sur **les seuls clones ATLAS**. Pour un lecteur externe, partir du [QUICKSTART](../../QUICKSTART.md). Les trois VM
 originales SysAdmin, leurs snapshots et le template DAY05 restent intacts.
 Les scripts du dépôt ne démarrent aucune VM et ne publient aucun port.
 
@@ -144,3 +144,21 @@ est hors du déploiement de base : préparer le montage externe et le secret
 avant BACKUP=yes. Garder les consoles ouvertes avant pare-feu, vérifier la
 reconnexion SSH, l'absence de forwarding public et l'isolement par des preuves
 indépendantes. Ne pas lancer ces playbooks contre les VM historiques.
+
+## 5. Deux topologies de démonstration
+
+Les trois VM fonctionnelles ATLAS-GW/SRV/CLI ont été conservées. Les trois VM
+ATLAS-GW-FRESH/SRV-FRESH/CLI-FRESH ont chacune un disque indépendant et un
+snapshot `00-BOOTSTRAP-SSH` sans rôle Ansible. Le client FRESH a été créé depuis
+le checkpoint client pré-Ansible, sans recopier la VM fonctionnelle finale.
+Les identités systemd et SSH ont été renouvelées dans le clone seul, sur
+le réseau de gestion isolé, câble LAN débranché et source éteinte ; UUID/MAC
+contrôlés, nouvelle clé ED25519 enregistrée via la session source authentifiée,
+reconnexion stricte vérifiée. Le snapshot a été pris après redémarrage, sans ISO
+de bootstrap attachée. Cette procédure ne se substitue pas au bootstrap console
+pour les nouveaux lecteurs qui installent Debian eux-mêmes.
+
+Les IP des deux topologies sont identiques. Ne jamais faire tourner les deux
+ensembles au même moment. Utiliser un fichier de confiance dédié aux FRESH.
+Les VM normales et les snapshots historiques ne sont pas modifiés pendant
+les tests FRESH.

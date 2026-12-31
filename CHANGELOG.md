@@ -1,5 +1,13 @@
 # Journal des changements
 
+## [1.0.1] — 2026-12-31
+
+- Client FRESH indépendant, clé hôte et identité régénérées ; trois snapshots de bootstrap distincts, jamais actifs en même temps que le lab normal.
+- Reconstruction locale de trois invités FRESH, 54/62/50 tâches OK au premier passage, 45/50/41 OK au rejeu, zéro changement et zéro échec au rejeu. Recette réseau inter-VM réussie, puis restauration des trois snapshots.
+- Observateur MCP étendu aux six VM, même périmètre de lecture seule.
+- ZIP autonome : QUICKSTART, `.env.example` sans secret, script contrôleur, générateur de commandes de bootstrap depuis UUID/MAC, clés configurables et sauvegardes facultatives.
+- Tests statiques, unité, validation de l'archive extraite et Gitflow.
+
 ## [1.0.0] — 2026-12-31
 
 Première version pédagogique démontrable. Les mentions d’absence de déploiement ci-dessous sont les états historiques des étapes initiales.
