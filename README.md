@@ -12,8 +12,8 @@ supervision, sauvegarde et récupération. MVP visé : dimanche 3 janvier 2027.
 segmentée, SSH par clé, Nginx, DNS, supervision, Restic sur disque virtuel
 séparé et trois incidents simulés/résolus. Les trois rôles ont été déployés et
 rejoués sans changement. Les snapshots de démonstration pré-Ansible sont prêts.
-Le provisionnement matériel reste manuel ; la sauvegarde hors site et la
-reconstruction complète chez un tiers restent des validations distinctes.
+Le provisionnement matériel reste manuel ; la copie chiffrée hors site Azure a également été restaurée et vérifiée.
+La reconstruction complète chez un tiers reste une validation distincte.
 
 Voir la [recette opérationnelle datée](docs/evidence/2026-12-31-recette-v3.md)
 et le [parcours de démonstration](docs/runbooks/demonstration-v3.md).
@@ -57,7 +57,8 @@ nécessite de vrais essais de filtrage, restauration et idempotence.
 - [Bootstrap V2](docs/runbooks/bootstrap-v2.md)
 - [Mise en service V3](docs/runbooks/bootstrap-v3.md)
 - [Recette — résultats V3](docs/evidence/2026-12-31-recette-v3.md) et [matrice V2](docs/matrice-tests-v2.md)
-- [Restauration](docs/runbooks/restauration-v2.md)
+- [Restauration locale](docs/runbooks/restauration-v2.md) et [sauvegarde hors site Azure](docs/runbooks/restic-azure.md)
+- [MCP observateur privé](services/mcp/README.md) (protocole local testé)
 - [Contribution](CONTRIBUTING.md) et [Gitflow](docs/gitflow.md)
 
 ## Reproduction et distribution
