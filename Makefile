@@ -4,6 +4,7 @@ PROFILE ?= light
 CONFIRM ?=
 ARGS ?=
 KEY ?= $(HOME)/.ssh/atlas_it_lab.pub
+KNOWN_HOSTS ?= $(HOME)/.ssh/atlas_it_lab_known_hosts
 BACKUP ?= no
 ifeq ($(filter $(PROFILE),light full segmented),)
 $(error PROFILE doit être light, full ou segmented)
@@ -29,9 +30,10 @@ bootstrap:
 deploy check-deploy:
 	@if [[ "$(CONFIRM)" != ATLAS-IT-LAB ]]; then echo 'CONFIRM=ATLAS-IT-LAB requis après bootstrap et vérification SSH' >&2; exit 64; fi
 	@test -r "$(KEY)" || { echo 'Clé publique dédiée illisible' >&2; exit 66; }
-	cd ansible && ansible-playbook -i "inventories/$(PROFILE)/hosts.yml" site.yml $(if $(filter check-deploy,$@),--check --diff,) $(BACKUP_ARGS) -e "atlas_deploy_confirm=ATLAS-IT-LAB" -e "atlas_admin_public_key_file=$(KEY)" $(ARGS)
+	@test -s "$(KNOWN_HOSTS)" || { echo 'Fichier known_hosts dédié absent ou vide' >&2; exit 66; }
+	cd ansible && ANSIBLE_SSH_ARGS="-o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o UserKnownHostsFile='$(KNOWN_HOSTS)' -o GlobalKnownHostsFile=/dev/null" ansible-playbook -i "inventories/$(PROFILE)/hosts.yml" site.yml $(if $(filter check-deploy,$@),--check --diff,) $(BACKUP_ARGS) -e "atlas_deploy_confirm=ATLAS-IT-LAB" -e "atlas_admin_public_key_file=$(KEY)" -e "atlas_known_hosts_file=$(KNOWN_HOSTS)" $(ARGS)
 test:
-	bash tests/integration/recipe.sh --profile "$(PROFILE)" $(ARGS)
+	ATLAS_KNOWN_HOSTS_FILE="$(KNOWN_HOSTS)" bash tests/integration/recipe.sh --profile "$(PROFILE)" $(ARGS)
 lint check:
 	PYTHONDONTWRITEBYTECODE=1 bash scripts/diagnostics/validate.sh
 check-strict:

@@ -48,7 +48,7 @@ historique est utilisé, auditer les services et identités préexistants.
 Ne jamais démarrer simultanément une copie non régénérée sur le réseau
 d'origine.
 
-## Phase suivante
+## État de validation et étapes suivantes
 
 `make plan-gateway` présente le manifeste versionné
 [infrastructure/virtualbox/segmented.yml](../../infrastructure/virtualbox/segmented.yml).
@@ -59,6 +59,6 @@ réseau dédiée (en particulier pas de NAT sur serveur/client).
 
 Le bootstrap V3, l'inventaire segmented et les rôles Ansible sont maintenant préparés. Le provisioning V3 reste manuel (guide [bootstrap V3](../runbooks/bootstrap-v3.md)). Les prochaines validations sont : interfaces/MAC, routes par défaut via GW,
 SSH sur gestion seulement, flux DNS/HTTP client→serveur, refus des autres flux
-et absence d'exposition publique, restauration après incident. Déploiement réel, failover et rôle gateway restent à éprouver sur les clones avant toute démonstration. Budget proposé : 2304 Mio de RAM invités et ≥5376 Mio de
+et absence d'exposition publique, restauration après incident. Le déploiement réel de la gateway, des services et des trois VM a été vérifié le 31/12 ; voir [preuves V3](../evidence/2026-12-31-recette-v3.md). Le failover et la haute disponibilité ne sont pas implémentés. Budget proposé : 2304 Mio de RAM invités et ≥5376 Mio de
 RAM disponible avant leur lancement simultané. Le HP ne disposait que
 d'environ 1,8 Gio le 31/12 : exécuter les validations séquentiellement.

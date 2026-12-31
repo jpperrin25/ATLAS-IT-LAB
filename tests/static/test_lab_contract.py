@@ -83,6 +83,15 @@ class LabContract(unittest.TestCase):
         self.assertIn("UserKnownHostsFile=~/.ssh/atlas_it_lab_known_hosts", (ROOT / "ansible/ansible.cfg").read_text())
         self.assertIn("UserKnownHostsFile=", str(load("ansible/site.yml")))
 
+    def test_distinct_known_hosts_file_for_fresh_demonstration(self):
+        makefile = (ROOT / "Makefile").read_text()
+        recipe = (ROOT / "tests/integration/recipe.sh").read_text()
+        play = (ROOT / "ansible/site.yml").read_text()
+        self.assertIn("KNOWN_HOSTS ?=", makefile)
+        self.assertIn("atlas_known_hosts_file=$(KNOWN_HOSTS)", makefile)
+        self.assertIn("atlas_known_hosts_file", play)
+        self.assertIn("ATLAS_KNOWN_HOSTS_FILE", recipe)
+
     def test_recipe_reads_private_marker_with_sudo(self):
         self.assertIn("sudo -n cat /etc/atlas-it-lab/managed", (ROOT / "tests/integration/recipe.sh").read_text())
 

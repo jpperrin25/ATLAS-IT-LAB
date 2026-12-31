@@ -62,7 +62,9 @@
           - -o
           - IdentitiesOnly=yes
           - -o
-          - UserKnownHostsFile=~/.ssh/atlas_it_lab_known_hosts
+          - >-
+            UserKnownHostsFile={{ atlas_known_hosts_file
+            | default("~/.ssh/atlas_it_lab_known_hosts") | expanduser }}
           - -o
           - GlobalKnownHostsFile=/dev/null
           - -o

@@ -8,11 +8,15 @@ supervision, sauvegarde et récupération. MVP visé : dimanche 3 janvier 2027.
 
 ## État actuel
 
-La branche Mission 02 V2 contient les scripts de provisioning, le bootstrap,
-dix rôles Ansible, un intranet et une recette. La validation statique stricte
-est passée. Les trois nouveaux clones indépendants ont été créés manuellement ;
-les playbooks n'ont pas encore été appliqués. La V3 dispose d'un inventaire
-segmenté et d'un bootstrap console ; le provisioning matériel V3 reste manuel.
+**MVP local V3 vérifié le 31/12/2026** sur trois clones Debian 13 : gateway
+segmentée, SSH par clé, Nginx, DNS, supervision, Restic sur disque virtuel
+séparé et trois incidents simulés/résolus. Les trois rôles ont été déployés et
+rejoués sans changement. Les snapshots de démonstration pré-Ansible sont prêts.
+Le provisionnement matériel reste manuel ; la sauvegarde hors site et la
+reconstruction complète chez un tiers restent des validations distinctes.
+
+Voir la [recette opérationnelle datée](docs/evidence/2026-12-31-recette-v3.md)
+et le [parcours de démonstration](docs/runbooks/demonstration-v3.md).
 
 ## Démarrer
 
@@ -52,7 +56,7 @@ nécessite de vrais essais de filtrage, restauration et idempotence.
 - [Ansible distant](docs/runbooks/ansible-distant-v2.md)
 - [Bootstrap V2](docs/runbooks/bootstrap-v2.md)
 - [Mise en service V3](docs/runbooks/bootstrap-v3.md)
-- [Recette](docs/matrice-tests-v2.md)
+- [Recette — résultats V3](docs/evidence/2026-12-31-recette-v3.md) et [matrice V2](docs/matrice-tests-v2.md)
 - [Restauration](docs/runbooks/restauration-v2.md)
 - [Contribution](CONTRIBUTING.md) et [Gitflow](docs/gitflow.md)
 

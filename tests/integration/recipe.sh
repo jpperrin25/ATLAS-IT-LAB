@@ -29,7 +29,7 @@ for command in ssh timeout dig curl; do
   command -v "$command" >/dev/null || { printf 'Outil manquant : %s\n' "$command" >&2; exit 69; }
 done
 key=${HOME}/.ssh/atlas_it_lab
-known=${HOME}/.ssh/atlas_it_lab_known_hosts
+known=${ATLAS_KNOWN_HOSTS_FILE:-${HOME}/.ssh/atlas_it_lab_known_hosts}
 [[ -r $key && -s $known ]] || { echo 'Clé et known_hosts vérifiés en console requis.' >&2; exit 66; }
 ssh_options=(-i "$key" -o "UserKnownHostsFile=$known" -o GlobalKnownHostsFile=/dev/null -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=5 -o IdentitiesOnly=yes)
 probe_ssh() {

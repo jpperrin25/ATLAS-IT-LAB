@@ -21,3 +21,11 @@ Aucune VM créée, aucun déploiement, aucune sauvegarde complète exécutée.
 - Profil segmenté : gateway, LAN serveur, LAN client, NAT unique et SSH de gestion.
 - Recette unifiée, validations statiques et scan Gitleaks des fichiers publiables.
 - Trois clones indépendants créés par l'opérateur ; aucune activation des services.
+
+### 31/12/2026 — validation opérationnelle V3
+- Trois déploiements Debian segmentés, SSH par clé, 0 changement en répétition.
+- Correction du contrôle de bootstrap, du restart Nginx et des sondes de contenu.
+- Recette client → gateway → serveur ; SSH data refusé.
+- Restic chiffré, intégrité, restauration SHA256 et trois incidents validés.
+- Deux clones de démonstration vierges, confiance SSH séparée.
+- Preuves anonymisées et runbook de démonstration.
